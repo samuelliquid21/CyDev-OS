@@ -90,7 +90,7 @@ Rectangle {
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
     property var mockUsers:    ["captain", "guest"]
-    property var mockSessions: ["hyprland", "hyprland-uwsm"]
+    property var mockSessions: ["niri"]
     property bool isTestMode:  userModel.rowCount() === 0
 
     Repeater {

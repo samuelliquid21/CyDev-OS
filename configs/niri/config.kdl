@@ -67,7 +67,7 @@ screenshot-path "~/Pictures/Screenshots/CyDev %Y-%m-%d %H-%M-%S.png"
 // Nightly desktop: wallpaper + Noctalia shell (bar, launcher, notifications).
 spawn-at-startup "swaybg" "-i" "/usr/share/backgrounds/cydev/cydev-wallpaper.png" "-m" "fill"
 spawn-at-startup "noctalia" "--daemon"
-spawn-at-startup "sh" "-c" "sleep 2; noctalia msg theme-mode-set dark >/dev/null 2>&1 || true; noctalia msg wallpaper-set /usr/share/backgrounds/cydev/cydev-wallpaper.png >/dev/null 2>&1 || true"
+spawn-at-startup "sh" "-c" "~/.config/noctalia/apply.sh"
 
 window-rule {
     match app-id="cool-retro-term"

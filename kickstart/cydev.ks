@@ -333,50 +333,156 @@ chmod 755 /usr/local/bin/cy-audit /usr/local/bin/cy-welcome /usr/local/bin/cydev
 # --- niri + Noctalia + terminal config (applies to new users via /etc/skel) ---
 install -d /etc/skel/.config/niri /etc/skel/.config/kitty /etc/skel/.config/noctalia
 cat > /etc/skel/.config/niri/config.kdl <<'EOF'
+// CyDev OS — niri session configuration
+// Base: niri default-config.kdl (niri 25.11 / 26.04)
+// Docs: https://niri-wm.github.io/niri/Configuration:-Introduction
+
 input {
-    keyboard { xkb { layout "us" } numlock }
-    touchpad { tap; natural-scroll }
+    keyboard {
+        xkb {
+            layout "us"
+        }
+        numlock
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+
+    mouse {
+        accel-speed 0.0
+    }
+
     warp-mouse-to-focus
 }
+
 layout {
     gaps 10
     center-focused-column "never"
-    preset-column-widths { proportion 0.33333; proportion 0.5; proportion 0.66667; }
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
     default-column-width { proportion 0.5; }
-    focus-ring { width 3; active-color "#39ff14"; inactive-color "#1d5c52"; }
-    border { off }
-    struts { top 6; bottom 6; left 6; right 6; }
+
+    focus-ring {
+        width 3
+        active-color "#39ff14"
+        inactive-color "#1d5c52"
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        on
+        softness 24
+        spread 4
+        offset x=0 y=6
+        color "#000000aa"
+    }
+
+    struts {
+        top 6
+        bottom 6
+        left 6
+        right 6
+    }
 }
+
 prefer-no-csd
+
 screenshot-path "~/Pictures/Screenshots/CyDev %Y-%m-%d %H-%M-%S.png"
+
+// Desktop: wallpaper + Noctalia shell (bar, launcher, notifications).
 spawn-at-startup "swaybg" "-i" "/usr/share/backgrounds/cydev/cydev-wallpaper.png" "-m" "fill"
 spawn-at-startup "noctalia" "--daemon"
-spawn-at-startup "sh" "-c" "sleep 2; noctalia msg theme-mode-set dark >/dev/null 2>&1 || true; noctalia msg wallpaper-set /usr/share/backgrounds/cydev/cydev-wallpaper.png >/dev/null 2>&1 || true"
+spawn-at-startup "sh" "-c" "~/.config/noctalia/apply.sh"
+
+window-rule {
+    match app-id="cool-retro-term"
+    draw-border-with-background false
+}
+
 binds {
+    // Session basics
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+Shift+E { quit; }
-    Mod+Return { spawn "cool-retro-term"; }
-    Mod+Shift+Return { spawn "kitty"; }
-    Mod+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
-    Mod+Shift+W { spawn "cool-retro-term" "-e" "cydev-menu"; }
-    Mod+Q { close-window; }
+    Ctrl+Alt+Delete { quit; }
+    Mod+Shift+P { power-off-monitors; }
+
+    // Core apps
+    Mod+Return hotkey-overlay-title="Retro terminal: cool-retro-term" { spawn "cool-retro-term"; }
+    Mod+Shift+Return hotkey-overlay-title="Fallback terminal: kitty" { spawn "kitty"; }
+    Mod+Space hotkey-overlay-title="App launcher: Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+Shift+W hotkey-overlay-title="Open CyDev toolbox" { spawn "cool-retro-term" "-e" "cydev-menu"; }
+
+    // Windows
+    Mod+O repeat=false { toggle-overview; }
+    Mod+Q repeat=false { close-window; }
     Mod+Left { focus-column-left; }
     Mod+Down { focus-window-down; }
     Mod+Up { focus-window-up; }
     Mod+Right { focus-column-right; }
+    Mod+H { focus-column-left; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+L { focus-column-right; }
+
     Mod+Ctrl+Left { move-column-left; }
+    Mod+Ctrl+Down { move-window-down; }
+    Mod+Ctrl+Up { move-window-up; }
     Mod+Ctrl+Right { move-column-right; }
+    Mod+Ctrl+H { move-column-left; }
+    Mod+Ctrl+J { move-window-down; }
+    Mod+Ctrl+K { move-window-up; }
+    Mod+Ctrl+L { move-column-right; }
+
+    Mod+Shift+Left { focus-monitor-left; }
+    Mod+Shift+Down { focus-monitor-down; }
+    Mod+Shift+Up { focus-monitor-up; }
+    Mod+Shift+Right { focus-monitor-right; }
+
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+    Mod+Ctrl+Page_Up { move-column-to-workspace-up; }
+
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }
     Mod+3 { focus-workspace 3; }
     Mod+4 { focus-workspace 4; }
     Mod+5 { focus-workspace 5; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+
     Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-column-width-back; }
     Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+C { center-column; }
     Mod+V { toggle-window-floating; }
+    Mod+W { toggle-column-tabbed-display; }
+
+    // Screenshots via Noctalia (region / fullscreen)
     Print { spawn "noctalia" "msg" "screenshot-region"; }
     Ctrl+Print { spawn "noctalia" "msg" "screenshot-fullscreen"; }
     Alt+Print { spawn "noctalia" "msg" "screenshot-window"; }
+
+    // Audio / brightness
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
 }
 EOF
 
@@ -397,11 +503,35 @@ EOF
 
 cat > /etc/skel/.config/noctalia/apply.sh <<'EOF'
 #!/usr/bin/env bash
+# Apply the CyDev OS Noctalia profile to a running Noctalia daemon.
+# Safe to run multiple times; unknown/failed calls are ignored.
+
 set -uo pipefail
-for _ in $(seq 1 30); do noctalia msg status >/dev/null 2>&1 && break; sleep 0.5; done
+
+WALLPAPER="/usr/share/backgrounds/cydev/cydev-wallpaper.png"
+
+if ! command -v noctalia >/dev/null 2>&1; then
+    echo "noctalia not installed" >&2
+    exit 1
+fi
+
+# Wait up to ~15s for the daemon IPC socket to come up.
+for _ in $(seq 1 30); do
+    if noctalia msg status >/dev/null 2>&1; then
+        break
+    fi
+    sleep 0.5
+done
+
 noctalia msg theme-mode-set dark >/dev/null 2>&1 || true
-[ -f /usr/share/backgrounds/cydev/cydev-wallpaper.png ] && \
-    noctalia msg wallpaper-set /usr/share/backgrounds/cydev/cydev-wallpaper.png >/dev/null 2>&1 || true
+
+if [ -f "$WALLPAPER" ]; then
+    noctalia msg wallpaper-set "$WALLPAPER" >/dev/null 2>&1 || true
+fi
+
+noctalia msg bar-show >/dev/null 2>&1 || true
+
+echo "CyDev OS Noctalia profile applied."
 EOF
 chmod 755 /etc/skel/.config/noctalia/apply.sh
 

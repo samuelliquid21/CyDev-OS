@@ -22,6 +22,8 @@ ROOTFS="$WORK_DIR/rootfs"
 SQFS_IMG="$WORK_DIR/squashfs.img"
 NEW_SQFS="$WORK_DIR/squashfs-new.img"
 GRUB_CFG="$WORK_DIR/grub.cfg"
+UEFI_CFG="$WORK_DIR/uefi-grub.cfg"
+UEFI_PATCHED="$WORK_DIR/uefi-grub-patched.cfg"
 OUT_DIR="$PROJECT_DIR/output"
 OUT_ISO="$OUT_DIR/CyDev-OS-44-x86_64.iso"
 VOLID="CYDEV_OS"
@@ -87,6 +89,10 @@ fi
 if [ ! -f "$GRUB_CFG" ]; then
     log "Extracting GRUB menu"
     xorriso -osirrox on -indev "$BASE_ISO" -extract /boot/grub2/grub.cfg "$GRUB_CFG"
+fi
+if [ ! -f "$UEFI_CFG" ]; then
+    log "Extracting UEFI GRUB menu (may be absent)"
+    xorriso -osirrox on -indev "$BASE_ISO" -extract /EFI/BOOT/grub.cfg "$UEFI_CFG" 2>/dev/null || true
 fi
 
 FS_TYPE="$(file -b "$SQFS_IMG")"
@@ -240,13 +246,28 @@ sed -e "s/CDLABEL=[^ ]*/CDLABEL=$VOLID/g" \
     -e 's/^set timeout=.*/set timeout=5/' \
     "$GRUB_CFG" > "$GRUB_PATCHED"
 
+MAPS=(
+    -map "$NEW_SQFS" /LiveOS/squashfs.img
+    -map "$GRUB_PATCHED" /boot/grub2/grub.cfg
+)
+
+# The UEFI GRUB config can carry its own label search; keep it in sync with the
+# new volume label or UEFI boot drops to a GRUB prompt / black screen.
+if [ -s "$UEFI_CFG" ]; then
+    log "Updating UEFI GRUB menu"
+    sed -e "s/CDLABEL=[^ ]*/CDLABEL=$VOLID/g" \
+        -e "s/Fedora-WS-Live-[0-9][^ \"']*/$VOLID/g" \
+        -e "s/Fedora-Workstation-Live/CyDev OS/g" \
+        "$UEFI_CFG" > "$UEFI_PATCHED"
+    MAPS+=(-map "$UEFI_PATCHED" /EFI/BOOT/grub.cfg)
+fi
+
 log "Repacking ISO with xorriso"
 rm -f "$OUT_ISO"
 xorriso -indev "$BASE_ISO" -outdev "$OUT_ISO" \
     -boot_image any replay \
     -volid "$VOLID" \
-    -map "$NEW_SQFS" /LiveOS/squashfs.img \
-    -map "$GRUB_PATCHED" /boot/grub2/grub.cfg \
+    "${MAPS[@]}" \
     -commit
 
 log "Writing checksums"
