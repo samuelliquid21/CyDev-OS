@@ -75,19 +75,24 @@ window-rule {
 }
 
 binds {
-    // Session basics
+    // Session (Hyprland-style)
     Mod+Shift+Slash { show-hotkey-overlay; }
-    Mod+Shift+E { quit; }
+    Mod+M repeat=false { quit; }
+    Mod+Shift+Q repeat=false { quit; }
+    Mod+Shift+E repeat=false { quit; }
     Ctrl+Alt+Delete { quit; }
     Mod+Shift+P { power-off-monitors; }
 
     // Core apps
-    Mod+Return hotkey-overlay-title="Retro terminal: cool-retro-term" { spawn "cool-retro-term"; }
-    Mod+Shift+Return hotkey-overlay-title="Fallback terminal: kitty" { spawn "kitty"; }
+    Mod+Return hotkey-overlay-title="Terminal: cool-retro-term" { spawn "cool-retro-term"; }
+    Mod+T hotkey-overlay-title="Terminal: cool-retro-term" { spawn "cool-retro-term"; }
+    Mod+Shift+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
+    Mod+E hotkey-overlay-title="File manager: Thunar" { spawn "thunar"; }
+    Mod+R hotkey-overlay-title="App launcher: Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Space hotkey-overlay-title="App launcher: Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Shift+W hotkey-overlay-title="Open CyDev toolbox" { spawn "cool-retro-term" "-e" "cydev-menu"; }
 
-    // Windows
+    // Windows (Hyprland-style)
     Mod+O repeat=false { toggle-overview; }
     Mod+Q repeat=false { close-window; }
     Mod+Left { focus-column-left; }
@@ -118,21 +123,45 @@ binds {
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up { move-column-to-workspace-up; }
 
+    // Workspaces 1-10: Super+number = switch, Super+Shift+number = move window
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }
     Mod+3 { focus-workspace 3; }
     Mod+4 { focus-workspace 4; }
     Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+0 { focus-workspace 10; }
+
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Shift+0 { move-column-to-workspace 10; }
+
+    // Keep niri's Ctrl variants too
     Mod+Ctrl+1 { move-column-to-workspace 1; }
     Mod+Ctrl+2 { move-column-to-workspace 2; }
     Mod+Ctrl+3 { move-column-to-workspace 3; }
     Mod+Ctrl+4 { move-column-to-workspace 4; }
     Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+    Mod+Ctrl+0 { move-column-to-workspace 10; }
 
-    Mod+R { switch-preset-column-width; }
-    Mod+Shift+R { switch-preset-column-width-back; }
-    Mod+F { maximize-column; }
-    Mod+Shift+F { fullscreen-window; }
+    Mod+Shift+R { switch-preset-column-width; }
+    Mod+Ctrl+R { switch-preset-column-width-back; }
+    Mod+F { fullscreen-window; }
+    Mod+Shift+F { maximize-column; }
     Mod+C { center-column; }
     Mod+V { toggle-window-floating; }
     Mod+W { toggle-column-tabbed-display; }

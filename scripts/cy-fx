@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# cy-fx — CyDev OS terminal effects launcher.
+set -uo pipefail
+
+TITLE="CyDev OS - Terminal Effects"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+pause() { printf '\nTekan Enter untuk kembali...'; read -r _; }
+
+run_effect() {
+    case "$1" in
+        matrix)
+            if have cmatrix; then cmatrix; else echo "cmatrix belum terpasang"; fi
+            ;;
+        cava)
+            if have cava; then cava; else echo "cava belum terpasang"; fi
+            ;;
+        bonsai)
+            if have cbonsai; then cbonsai -l; else echo "cbonsai belum terpasang"; fi
+            ;;
+        aquarium)
+            if have asciiquarium; then asciiquarium; else echo "asciiquarium belum terpasang"; fi
+            ;;
+        nyan)
+            if have nyancat; then nyancat; else echo "nyancat belum terpasang"; fi
+            ;;
+        banner)
+            if have figlet && have lolcat; then
+                figlet -f big "CyDev OS" | lolcat
+            elif have figlet; then
+                figlet -f big "CyDev OS"
+            else
+                echo "CyDev OS"
+            fi
+            ;;
+        cow)
+            if have cowsay && have lolcat; then
+                echo "CyDev OS siap dipakai!" | cowsay | lolcat
+            elif have cowsay; then
+                echo "CyDev OS siap dipakai!" | cowsay
+            else
+                echo "CyDev OS siap dipakai!"
+            fi
+            ;;
+        sl)
+            if have sl; then sl; else echo "sl belum terpasang"; fi
+            ;;
+        *) echo "Efek tidak dikenal: $1" ;;
+    esac
+}
+
+show_menu() {
+    cat <<'EOF'
+ 1) cmatrix       Hujan karakter Matrix
+ 2) cava          Visualizer audio di terminal
+ 3) cbonsai       Bonsai ASCII yang tumbuh
+ 4) asciiquarium  Aquarium ASCII
+ 5) nyancat       Nyan Cat
+ 6) banner        Banner CyDev + warna
+ 7) cow           Cowsay + lolcat
+ 8) sl            Kereta (salah ketik `ls`)
+ q) Keluar
+EOF
+}
+
+if have whiptail; then
+    while true; do
+        choice="$(whiptail --title "$TITLE" --menu 'Pilih efek' 20 68 10 \
+            matrix   'Hujan karakter Matrix' \
+            cava     'Visualizer audio' \
+            bonsai   'Bonsai ASCII' \
+            aquarium 'Aquarium ASCII' \
+            nyan     'Nyan Cat' \
+            banner   'Banner CyDev' \
+            cow      'Cowsay + lolcat' \
+            sl       'Kereta sl' \
+            quit     'Keluar' \
+            3>&1 1>&2 2>&3)" || break
+        [ -z "$choice" ] && break
+        [ "$choice" = "quit" ] && break
+        clear
+        run_effect "$choice"
+        pause
+    done
+else
+    while true; do
+        clear
+        echo "==== $TITLE ===="
+        show_menu
+        printf 'Pilih: '
+        read -r choice
+        case "$choice" in
+            1) run_effect matrix ;;
+            2) run_effect cava ;;
+            3) run_effect bonsai ;;
+            4) run_effect aquarium ;;
+            5) run_effect nyan ;;
+            6) run_effect banner ;;
+            7) run_effect cow ;;
+            8) run_effect sl ;;
+            q|Q) break ;;
+            *) echo "Pilihan tidak valid" ;;
+        esac
+        pause
+    done
+fi

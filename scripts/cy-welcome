@@ -13,10 +13,12 @@ if [ -f "$BANNER" ]; then
 else
     echo "CyDev OS — Cyber & Network Development OS"
 fi
+echo '  Hip-Hip-Hore  ·  INFORMATIKANS-B  ·  UPN "Veteran" Jakarta'
 
 echo
 if command -v fastfetch >/dev/null 2>&1; then
-    fastfetch --logo none 2>/dev/null || true
+    fastfetch --config /usr/share/cydev/fastfetch.jsonc 2>/dev/null \
+        || fastfetch --logo none 2>/dev/null || true
 else
     echo "System : $(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME")"
     echo "Kernel : $(uname -sr)"
@@ -28,10 +30,17 @@ echo "------------------------------------------------------------"
 echo " Custom commands"
 echo "   cy-audit      Network audit report (interfaces, DNS, ports)"
 echo "   cydev-menu    Cyber/Network toolbox menu"
+echo "   cy-fx         Terminal effects (matrix, cava, bonsai, ...)"
+echo "   cy-install    Install CyDev OS to a hard disk (Anaconda)"
 echo "   cy-welcome    Show this banner"
+echo "   cy-about      About CyDev OS (long story)"
 echo
-echo " Quick keys (niri):"
-echo "   Mod+Enter     Retro terminal (cool-retro-term)"
-echo "   Mod+Space     Application launcher (Noctalia)"
-echo "   Mod+Shift+W   CyDev toolbox"
+echo " Quick keys (niri / Hyprland-style):"
+echo "   Mod+T / Mod+Enter   Retro terminal (cool-retro-term)"
+echo "   Mod+R / Mod+Space   Application launcher (Noctalia)"
+echo "   Mod+E               File manager (Thunar)"
+echo "   Mod+1..0            Switch workspace"
+echo "   Mod+Shift+1..0      Move window to workspace"
+echo "   Mod+M               Exit niri"
+echo "   Mod+Shift+W         CyDev toolbox"
 echo "------------------------------------------------------------"

@@ -12,6 +12,8 @@ Start here depending on what you need.
 | [testing.md](testing.md) | Test plan, expected results, and limitations |
 | [troubleshooting.md](troubleshooting.md) | Common problems and fixes |
 | [faq.md](faq.md) | Frequently asked questions |
+| [panduan-presentasi.md](panduan-presentasi.md) | Presentation, demo commands, release & screenshot guide (Indonesian) |
+| [panduan-screenshot.md](panduan-screenshot.md) | Detailed screenshot & testing checklist (Indonesian) |
 | [video-script.md](video-script.md) | Presentation/demo outline (Indonesian) |
 | [credits.md](credits.md) | Upstream projects and acknowledgements |
 | [laporan.md](laporan.md) | Final project report (Indonesian) |

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# cy-about — About CyDev OS (long form)
+set -uo pipefail
+
+VER="$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-}")"
+
+cat <<'EOF'
+============================================================
+  CyDev OS — Cyber & Network Development OS
+============================================================
+
+TENTANG
+-------
+CyDev OS adalah distribusi Linux live berbasis Fedora 44 yang
+dirancang untuk belajar, riset, dan bekerja di bidang keamanan
+siber, jaringan, dan pengembangan perangkat lunak. Sistem ini
+memakai desktop Wayland niri dengan shell Noctalia: ringan,
+cepat, dan sangat nyaman dipakai dengan keyboard.
+
+KENAPA DIBUAT
+-------------
+Banyak distro security sudah lengkap tetapi berat dan kurang
+nyaman untuk ngoding sehari-hari. CyDev OS mencoba menyatukan
+dua dunia itu: tools cyber/network yang siap pakai, plus
+lingkungan development modern (Node.js/npm, Python, GCC, Git,
+VS Code, Neovim) dalam satu ISO live yang bisa langsung dicoba
+di VM tanpa perlu install ke disk.
+
+Fokusnya sederhana: satu sistem untuk belajar, uji coba, dan
+kerja — dari scan jaringan, capture paket, analisis malware,
+sampai bikin aplikasi web atau skrip otomasi.
+
+ISI UTAMA
+---------
+  Desktop    : niri (Wayland) + Noctalia, keybind gaya Hyprland
+  Dev        : Node.js 22 + npm, Python 3 + pip, GCC/G++, Git,
+               CMake, Ninja, Java, Podman, VS Code, Neovim
+  Cyber      : nmap, netcat, Wireshark, tcpdump, aircrack-ng,
+               ettercap, masscan, arp-scan, hping3, dsniff,
+               Scapy, radare2, binwalk, gobuster, nuclei, ffuf,
+               hashcat, Hydra, John, Medusa, ncrack
+  Network    : dig, traceroute, iperf3, mtr, socat, dnsmasq,
+               nginx, PostgreSQL, SQLite
+  Monitoring : htop, btop, nload, iftop
+  VPN/Privasi: Proton VPN, OpenVPN, WireGuard, Tor, proxychains
+  Analisis   : YARA, p0f, tcpflow, ssldump, ngrep, nethogs,
+               sslscan, Impacket, sleuthkit, foremost
+  Catatan    : QOwnNotes, KeePassXC
+  Efek       : cmatrix, cava, cbonsai, asciiquarium, nyancat
+
+PENGEMBANG
+----------
+  Kelompok : Hip-Hip-Hore
+  Kelas    : INFORMATIKANS-B
+  Kampus   : UPN "Veteran" Jakarta
+  Anggota  :
+  - Rafif Eiffel
+  - Given
+
+TERIMA KASIH
+------------
+Terima kasih kepada dosen pengampu, asisten praktikum, dan
+seluruh pihak yang telah membantu pengembangan CyDev OS.
+Terima kasih juga kepada komunitas open source Fedora, niri,
+Noctalia, dan semua proyek yang menjadi fondasi sistem ini.
+
+LISENSI
+-------
+Proyek ini dirilis dengan lisensi yang tercantum pada file
+LICENSE. Kode dan konfigurasi boleh dipelajari, dimodifikasi,
+dan disebarluaskan sesuai ketentuan lisensi tersebut.
+
+TAUTAN
+------
+  Repo        : https://github.com/samuelliquid21/CyDev-OS
+  Dokumentasi : https://github.com/samuelliquid21/CyDev-OS/tree/main/docs
+  Masalah     : https://github.com/samuelliquid21/CyDev-OS/issues
+
+VERSI
+-----
+EOF
+
+printf '  %s\n' "${VER:-CyDev OS}"
+echo
+echo "Gunakan 'cy-welcome' untuk banner, 'cydev-menu' untuk toolbox."
+echo "============================================================"

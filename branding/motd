@@ -7,13 +7,22 @@
      /____/
 
   CyDev OS  ::  Cyber & Network Development OS
+  Hip-Hip-Hore  ·  INFORMATIKANS-B  ·  UPN "Veteran" Jakarta
   ------------------------------------------------------------
   Quick start:
     cy-audit        Audit network interfaces, gateway, DNS, connectivity
     cydev-menu      Launch the Cyber/Network toolbox (TUI)
+    cy-fx           Terminal effects (cmatrix, cava, cbonsai, ...)
+    cy-install      Install CyDev OS to a hard disk (Anaconda)
     cy-welcome      Show system banner and tool summary
-    Ctrl+Alt+T / Mod+Enter   Open the retro terminal
+    cy-about        About CyDev OS and the team
+    Mod+T / Mod+Enter        Open the retro terminal
+    Mod+R / Mod+Space        Open the app launcher
+    Mod+E                    Open the file manager
+    Mod+1..0                 Switch workspace
+    Mod+Shift+1..0           Move window to workspace
+    Mod+M                    Exit niri
 
   Tools: nmap, wireshark, tcpdump, hydra, john, nginx, dnsmasq,
          postgresql, sqlitebrowser, podman, btop, nload, iftop.
-  Docs : https://github.com/CyDev-OS/CyDev-OS/tree/main/docs
+  Docs : https://github.com/samuelliquid21/CyDev-OS/tree/main/docs

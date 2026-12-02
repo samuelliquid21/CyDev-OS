@@ -12,7 +12,7 @@ xorg-x11-server-Xorg
 swaybg
 cool-retro-term
 kitty
-thunar
+Thunar
 thunar-volman
 gvfs
 xdg-desktop-portal-gnome
@@ -22,12 +22,17 @@ lxpolkit
 polkit
 fastfetch
 
+# === INSTALLER ===
+anaconda-live
+
 # === DEVELOPMENT ===
 gcc
 gcc-c++
 python3
 python3-pip
 git
+neovim
+vim-enhanced
 gdb
 make
 cmake
@@ -37,6 +42,7 @@ nodejs22
 nodejs22-bin
 nodejs22-npm
 nodejs22-npm-bin
+code
 podman
 
 # === CYBERSECURITY ===
@@ -48,6 +54,41 @@ whois
 openssl
 john
 hydra
+aircrack-ng
+ettercap
+masscan
+arp-scan
+hping3
+dsniff
+python3-scapy
+radare2
+binwalk
+gobuster
+nuclei
+ffuf
+hashcat
+medusa
+ncrack
+# Lightweight analysis / forensics
+yara
+p0f
+tcpflow
+ssldump
+ngrep
+nethogs
+dnstop
+netsniff-ng
+sslscan
+python3-impacket
+lynis
+rkhunter
+chkrootkit
+foremost
+sleuthkit
+ghex
+hexedit
+bless
+zmap
 
 # === NETWORKING ===
 traceroute
@@ -62,6 +103,18 @@ wget2-wget
 socat
 dnsmasq
 
+# === VPN / PRIVACY ===
+proton-vpn-gnome-desktop
+openvpn
+wireguard-tools
+NetworkManager-openvpn
+NetworkManager-openvpn-gnome
+tor
+torsocks
+proxychains-ng
+gnome-keyring
+libsecret
+
 # === NETWORK SERVICES / DATABASE ===
 nginx
 postgresql-server
@@ -74,5 +127,21 @@ btop
 nload
 iftop
 
+# === TERMINAL EFFECTS / FUN ===
+cmatrix
+cava
+cbonsai
+lolcat
+cowsay
+figlet
+sl
+nyancat
+toilet
+chafa
+asciiquarium
+
 # === UTILITIES ===
 newt
+virtualbox-guest-additions
+qownnotes
+keepassxc

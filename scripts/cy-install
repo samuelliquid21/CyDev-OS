@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# cy-install — Launch the Anaconda live installer (Install to Hard Drive).
+set -uo pipefail
+
+if ! command -v liveinst >/dev/null 2>&1; then
+    echo "liveinst tidak ditemukan di image ini." >&2
+    echo "Pastikan paket anaconda-live terpasang." >&2
+    exit 1
+fi
+
+if [ "$(id -u)" -eq 0 ]; then
+    exec liveinst "$@"
+fi
+
+if command -v pkexec >/dev/null 2>&1; then
+    exec pkexec liveinst "$@"
+fi
+
+exec sudo liveinst "$@"

@@ -26,6 +26,11 @@ clearpart --all --initlabel
 reqpart
 part / --size=8192
 
+# Microsoft VS Code (not shipped in Fedora repos)
+repo --name="code" --baseurl="https://packages.microsoft.com/yumrepos/vscode" --gpgkey="https://packages.microsoft.com/keys/microsoft.asc"
+# Proton VPN (official repo, not shipped in Fedora repos)
+repo --name="protonvpn" --baseurl="https://repo.protonvpn.com/fedora-44-stable" --nogpgcheck
+
 %packages
 # x86_64 live bootloader packages
 @^minimal-environment
@@ -67,7 +72,7 @@ xorg-x11-server-Xorg
 swaybg
 cool-retro-term
 kitty
-thunar
+Thunar
 thunar-volman
 gvfs
 xdg-desktop-portal-gnome
@@ -83,6 +88,8 @@ gcc-c++
 python3
 python3-pip
 git
+neovim
+vim-enhanced
 gdb
 make
 cmake
@@ -92,6 +99,7 @@ nodejs22
 nodejs22-bin
 nodejs22-npm
 nodejs22-npm-bin
+code
 podman
 
 # === CYBERSECURITY ===
@@ -103,6 +111,41 @@ whois
 openssl
 john
 hydra
+aircrack-ng
+ettercap
+masscan
+arp-scan
+hping3
+dsniff
+python3-scapy
+radare2
+binwalk
+gobuster
+nuclei
+ffuf
+hashcat
+medusa
+ncrack
+# Lightweight analysis / forensics
+yara
+p0f
+tcpflow
+ssldump
+ngrep
+nethogs
+dnstop
+netsniff-ng
+sslscan
+python3-impacket
+lynis
+rkhunter
+chkrootkit
+foremost
+sleuthkit
+ghex
+hexedit
+bless
+zmap
 
 # === NETWORKING ===
 traceroute
@@ -117,6 +160,18 @@ wget2-wget
 socat
 dnsmasq
 
+# === VPN / PRIVACY ===
+proton-vpn-gnome-desktop
+openvpn
+wireguard-tools
+NetworkManager-openvpn
+NetworkManager-openvpn-gnome
+tor
+torsocks
+proxychains-ng
+gnome-keyring
+libsecret
+
 # === NETWORK SERVICES / DATABASE ===
 nginx
 postgresql-server
@@ -129,8 +184,24 @@ btop
 nload
 iftop
 
+# === TERMINAL EFFECTS / FUN ===
+cmatrix
+cava
+cbonsai
+lolcat
+cowsay
+figlet
+sl
+nyancat
+toilet
+chafa
+asciiquarium
+
 # === UTILITIES ===
 newt
+virtualbox-guest-additions
+qownnotes
+keepassxc
 %end
 
 %post --interpreter=/bin/bash
@@ -164,15 +235,17 @@ PRETTY_NAME="CyDev OS 1.0 (Genesis)"
 ANSI_COLOR="0;38;2;57;255;20"
 LOGO=cydev-logo
 CPE_NAME="cpe:/o:cydev:cydev:1.0"
-HOME_URL="https://github.com/CyDev-OS/CyDev-OS"
-DOCUMENTATION_URL="https://github.com/CyDev-OS/CyDev-OS/tree/main/docs"
-SUPPORT_URL="https://github.com/CyDev-OS/CyDev-OS/issues"
-BUG_REPORT_URL="https://github.com/CyDev-OS/CyDev-OS/issues"
+HOME_URL="https://github.com/samuelliquid21/CyDev-OS"
+DOCUMENTATION_URL="https://github.com/samuelliquid21/CyDev-OS/tree/main/docs"
+SUPPORT_URL="https://github.com/samuelliquid21/CyDev-OS/issues"
+BUG_REPORT_URL="https://github.com/samuelliquid21/CyDev-OS/issues"
 VARIANT="CyDev"
 VARIANT_ID=cydev
 EOF
 cp /etc/os-release /usr/lib/os-release
-ln -sf /etc/os-release /etc/fedora-release
+printf 'CyDev OS release 1.0 (Genesis)\n' > /etc/fedora-release
+ln -sf /etc/fedora-release /etc/system-release
+ln -sf /etc/fedora-release /etc/redhat-release
 
 cat > /etc/issue <<'EOF'
 \S
@@ -185,18 +258,28 @@ Kernel \r on an \m
 \____/\__, //_____/\___/|___/\____//____/
      /____/
         Cyber & Network Development OS  ::  \S
+        Hip-Hip-Hore  ·  INFORMATIKANS-B  ·  UPN "Veteran" Jakarta
 EOF
 
 cat > /etc/motd <<'EOF'
   CyDev OS  ::  Cyber & Network Development OS
+  Hip-Hip-Hore  ·  INFORMATIKANS-B  ·  UPN "Veteran" Jakarta
 
   Quick start:
     cy-audit        Audit network interfaces, gateway, DNS, connectivity
     cydev-menu      Launch the Cyber/Network toolbox (TUI)
+    cy-fx           Terminal effects (cmatrix, cava, cbonsai, ...)
+    cy-install      Install CyDev OS to a hard disk (Anaconda)
     cy-welcome      Show system banner and tool summary
-    Mod+Enter       Open the retro terminal (cool-retro-term)
+    cy-about        About CyDev OS and the team
+    Mod+T / Mod+Enter   Open the retro terminal (cool-retro-term)
+    Mod+R / Mod+Space   Open the app launcher (Noctalia)
+    Mod+E               Open the file manager (Thunar)
+    Mod+1..0            Switch workspace
+    Mod+Shift+1..0      Move window to workspace
+    Mod+M               Exit niri
 
-  Docs: https://github.com/CyDev-OS/CyDev-OS/tree/main/docs
+  Docs: https://github.com/samuelliquid21/CyDev-OS/tree/main/docs
 EOF
 
 mkdir -p /usr/share/cydev
@@ -206,9 +289,39 @@ cat > /usr/share/cydev/banner.txt <<'EOF'
 / /   / / / // / / / _ \ | / / / / /\__ \
 / /___/ /_/ // /_/ /  __/ |/ / /_/ /___/ /
 \____/\__, //_____/\___/|___/\____//____/
-     /____/
-   Cyber & Network Development OS
+      /____/
+    Cyber & Network Development OS
 EOF
+
+mkdir -p /etc/fastfetch /etc/skel/.config/fastfetch
+cat > /usr/share/cydev/fastfetch-logo.txt <<'EOF'
+   ______       ____             ____  _____
+  / ____/_  __ / __ \___  _   __/ __ \/ ___/
+ / /   / / / // / / / _ \ | / / / / /\__ \
+ / /___/ /_/ // /_/ /  __/ |/ / /_/ /___/ /
+ \____/\__, //_____/\___/|___/\____//____/
+      /____/
+    Cyber & Network Development OS
+EOF
+cat > /usr/share/cydev/fastfetch.jsonc <<'EOF'
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/cydev/fastfetch-logo.txt",
+    "padding": { "top": 0, "left": 1, "right": 2 }
+  },
+  "display": { "separator": "  " },
+  "modules": [
+    "title", "os", "kernel", "uptime", "packages", "shell", "wm", "de",
+    "terminal", "cpu", "memory", "disk",
+    { "type": "localip", "showIpv4": true, "showIpv6": false, "showMac": false },
+    "break", "colors"
+  ]
+}
+EOF
+cp /usr/share/cydev/fastfetch.jsonc /etc/fastfetch/config.jsonc
+cp /usr/share/cydev/fastfetch.jsonc /etc/skel/.config/fastfetch/config.jsonc
 
 # Backgrounds: use the bundled Noctalia wallpaper when no custom art is present.
 mkdir -p /usr/share/backgrounds/cydev
@@ -281,16 +394,176 @@ cat > /usr/local/bin/cy-welcome <<'CYEOF'
 #!/usr/bin/env bash
 set -uo pipefail
 if [ -f /usr/share/cydev/banner.txt ]; then cat /usr/share/cydev/banner.txt; fi
+echo '  Hip-Hip-Hore  ·  INFORMATIKANS-B  ·  UPN "Veteran" Jakarta'
 echo
-if command -v fastfetch >/dev/null 2>&1; then fastfetch --logo none 2>/dev/null || true; fi
+if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch --config /usr/share/cydev/fastfetch.jsonc 2>/dev/null || fastfetch --logo none 2>/dev/null || true
+fi
 echo
 echo "------------------------------------------------------------"
 echo " cy-audit      Network audit report"
 echo " cydev-menu    Cyber/Network toolbox"
-echo " Mod+Enter     Retro terminal (cool-retro-term)"
-echo " Mod+Space     Application launcher (Noctalia)"
+echo " cy-fx         Terminal effects (cmatrix, cava, ...)"
+echo " cy-install    Install CyDev OS to disk"
+echo " cy-about      About CyDev OS"
+echo " Mod+T / Mod+Enter   Retro terminal (cool-retro-term)"
+echo " Mod+R / Mod+Space   Application launcher (Noctalia)"
+echo " Mod+E               File manager (Thunar)"
+echo " Mod+1..0            Switch workspace"
+echo " Mod+Shift+1..0      Move window to workspace"
+echo " Mod+M               Exit niri"
 echo "------------------------------------------------------------"
 CYEOF
+
+cat > /usr/local/bin/cy-about <<'CYEOF'
+#!/usr/bin/env bash
+set -uo pipefail
+VER="$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-}")"
+cat <<'EOF'
+============================================================
+  CyDev OS — Cyber & Network Development OS
+============================================================
+
+TENTANG
+-------
+CyDev OS adalah distribusi Linux live berbasis Fedora 44 yang
+dirancang untuk belajar, riset, dan bekerja di bidang keamanan
+siber, jaringan, dan pengembangan perangkat lunak. Sistem ini
+memakai desktop Wayland niri dengan shell Noctalia: ringan,
+cepat, dan sangat nyaman dipakai dengan keyboard.
+
+KENAPA DIBUAT
+-------------
+Banyak distro security sudah lengkap tetapi berat dan kurang
+nyaman untuk ngoding sehari-hari. CyDev OS mencoba menyatukan
+dua dunia itu: tools cyber/network yang siap pakai, plus
+lingkungan development modern (Node.js/npm, Python, GCC, Git,
+VS Code, Neovim) dalam satu ISO live yang bisa langsung dicoba
+di VM tanpa perlu install ke disk.
+
+Fokusnya sederhana: satu sistem untuk belajar, uji coba, dan
+kerja — dari scan jaringan, capture paket, analisis malware,
+sampai bikin aplikasi web atau skrip otomasi.
+
+ISI UTAMA
+---------
+  Desktop    : niri (Wayland) + Noctalia, keybind gaya Hyprland
+  Dev        : Node.js 22 + npm, Python 3 + pip, GCC/G++, Git,
+               CMake, Ninja, Java, Podman, VS Code, Neovim
+  Cyber      : nmap, netcat, Wireshark, tcpdump, aircrack-ng,
+               ettercap, masscan, arp-scan, hping3, dsniff,
+               Scapy, radare2, binwalk, gobuster, nuclei, ffuf,
+               hashcat, Hydra, John, Medusa, ncrack
+  Network    : dig, traceroute, iperf3, mtr, socat, dnsmasq,
+               nginx, PostgreSQL, SQLite
+  Monitoring : htop, btop, nload, iftop
+  VPN/Privasi: Proton VPN, OpenVPN, WireGuard, Tor, proxychains
+  Analisis   : YARA, p0f, tcpflow, ssldump, ngrep, nethogs,
+               sslscan, Impacket, sleuthkit, foremost
+  Catatan    : QOwnNotes, KeePassXC
+  Efek       : cmatrix, cava, cbonsai, asciiquarium, nyancat
+
+PENGEMBANG
+----------
+  Kelompok : Hip-Hip-Hore
+  Kelas    : INFORMATIKANS-B
+  Kampus   : UPN "Veteran" Jakarta
+  Anggota  :
+  - Rafif Eiffel
+  - Given
+
+TERIMA KASIH
+------------
+Terima kasih kepada dosen pengampu, asisten praktikum, dan
+seluruh pihak yang telah membantu pengembangan CyDev OS.
+Terima kasih juga kepada komunitas open source Fedora, niri,
+Noctalia, dan semua proyek yang menjadi fondasi sistem ini.
+
+LISENSI
+-------
+Proyek ini dirilis dengan lisensi yang tercantum pada file
+LICENSE. Kode dan konfigurasi boleh dipelajari, dimodifikasi,
+dan disebarluaskan sesuai ketentuan lisensi tersebut.
+
+TAUTAN
+------
+  Repo        : https://github.com/samuelliquid21/CyDev-OS
+  Dokumentasi : https://github.com/samuelliquid21/CyDev-OS/tree/main/docs
+  Masalah     : https://github.com/samuelliquid21/CyDev-OS/issues
+
+VERSI
+-----
+EOF
+printf '  %s\n' "${VER:-CyDev OS}"
+echo
+echo "Gunakan 'cy-welcome' untuk banner, 'cydev-menu' untuk toolbox."
+echo "============================================================"
+CYEOF
+
+cat > /usr/local/bin/cy-fx <<'CYEOF'
+#!/usr/bin/env bash
+set -uo pipefail
+TITLE="CyDev OS - Terminal Effects"
+have() { command -v "$1" >/dev/null 2>&1; }
+pause() { printf '\nTekan Enter untuk kembali...'; read -r _; }
+run_effect() {
+    case "$1" in
+        matrix) if have cmatrix; then cmatrix; else echo "cmatrix belum terpasang"; fi ;;
+        cava) if have cava; then cava; else echo "cava belum terpasang"; fi ;;
+        bonsai) if have cbonsai; then cbonsai -l; else echo "cbonsai belum terpasang"; fi ;;
+        aquarium) if have asciiquarium; then asciiquarium; else echo "asciiquarium belum terpasang"; fi ;;
+        nyan) if have nyancat; then nyancat; else echo "nyancat belum terpasang"; fi ;;
+        banner) if have figlet && have lolcat; then figlet -f big "CyDev OS" | lolcat; elif have figlet; then figlet -f big "CyDev OS"; else echo "CyDev OS"; fi ;;
+        cow) if have cowsay && have lolcat; then echo "CyDev OS siap dipakai!" | cowsay | lolcat; elif have cowsay; then echo "CyDev OS siap dipakai!" | cowsay; else echo "CyDev OS siap dipakai!"; fi ;;
+        sl) if have sl; then sl; else echo "sl belum terpasang"; fi ;;
+        *) echo "Efek tidak dikenal: $1" ;;
+    esac
+}
+if have whiptail; then
+    while true; do
+        c=$(whiptail --title "$TITLE" --menu 'Pilih efek' 20 68 10 \
+            matrix 'Hujan karakter Matrix' cava 'Visualizer audio' \
+            bonsai 'Bonsai ASCII' aquarium 'Aquarium ASCII' nyan 'Nyan Cat' \
+            banner 'Banner CyDev' cow 'Cowsay + lolcat' sl 'Kereta sl' \
+            quit 'Keluar' 3>&1 1>&2 2>&3) || break
+        [ -z "$c" ] && break; [ "$c" = quit ] && break
+        clear; run_effect "$c"; pause
+    done
+else
+    while true; do
+        echo "1) matrix 2) cava 3) bonsai 4) aquarium 5) nyan 6) banner 7) cow 8) sl q) quit"
+        read -rp 'Pilih: ' c
+        case "$c" in 1) run_effect matrix;; 2) run_effect cava;; 3) run_effect bonsai;; 4) run_effect aquarium;; 5) run_effect nyan;; 6) run_effect banner;; 7) run_effect cow;; 8) run_effect sl;; q|Q) break;; esac
+        pause
+    done
+fi
+CYEOF
+
+cat > /usr/local/bin/cy-install <<'CYEOF'
+#!/usr/bin/env bash
+set -uo pipefail
+if ! command -v liveinst >/dev/null 2>&1; then
+    echo "liveinst tidak ditemukan di image ini." >&2
+    echo "Pastikan paket anaconda-live terpasang." >&2
+    exit 1
+fi
+if [ "$(id -u)" -eq 0 ]; then exec liveinst "$@"; fi
+if command -v pkexec >/dev/null 2>&1; then exec pkexec liveinst "$@"; fi
+exec sudo liveinst "$@"
+CYEOF
+
+mkdir -p /usr/share/applications
+cat > /usr/share/applications/cydev-install.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Install CyDev OS
+Comment=Install CyDev OS to a hard disk
+Exec=/usr/local/bin/cy-install
+Icon=system-software-install
+Terminal=false
+Categories=System;
+Keywords=install;anaconda;setup;disk;
+EOF
 
 cat > /usr/local/bin/cydev-menu <<'CYEOF'
 #!/usr/bin/env bash
@@ -306,7 +579,9 @@ run_action() {
         web) read -rp 'Port [8000]: ' p; ( cd "${HOME}/Public" 2>/dev/null || cd /tmp; python3 -m http.server "${p:-8000}" ) ;;
         monitor) if have btop; then btop; elif have nload; then nload; else top; fi ;;
         wireshark) wireshark ;;
-        info) if have fastfetch; then fastfetch; else uname -a; fi ;;
+        info) if have fastfetch; then fastfetch --config /usr/share/cydev/fastfetch.jsonc 2>/dev/null || fastfetch --logo none; else uname -a; fi ;;
+        about) if have cy-about; then cy-about; else echo "cy-about not found"; fi ;;
+        effects) if have cy-fx; then cy-fx; else echo "cy-fx not found"; fi ;;
     esac
 }
 if have whiptail; then
@@ -314,21 +589,21 @@ if have whiptail; then
         c=$(whiptail --title 'CyDev OS Toolbox' --menu 'Select' 20 68 10 \
             audit 'Network audit' scan 'Port scan (nmap)' capture 'Packet capture' \
             dns 'DNS lookup' web 'HTTP server' monitor 'Monitor' wireshark 'Wireshark' \
-            info 'System info' quit 'Exit' 3>&1 1>&2 2>&3) || break
+            info 'System info' effects 'Terminal effects' about 'About CyDev OS' quit 'Exit' 3>&1 1>&2 2>&3) || break
         [ -z "$c" ] && break; [ "$c" = quit ] && break
         clear; run_action "$c"; pause
     done
 else
     while true; do
-        echo "1) audit 2) scan 3) capture 4) dns 5) web 6) monitor 7) wireshark 8) info q) quit"
+        echo "1) audit 2) scan 3) capture 4) dns 5) web 6) monitor 7) wireshark 8) info 9) effects 10) about q) quit"
         read -rp 'Select: ' c
-        case "$c" in 1) run_action audit;; 2) run_action scan;; 3) run_action capture;; 4) run_action dns;; 5) run_action web;; 6) run_action monitor;; 7) run_action wireshark;; 8) run_action info;; q|Q) break;; esac
+        case "$c" in 1) run_action audit;; 2) run_action scan;; 3) run_action capture;; 4) run_action dns;; 5) run_action web;; 6) run_action monitor;; 7) run_action wireshark;; 8) run_action info;; 9) run_action effects;; 10) run_action about;; q|Q) break;; esac
         pause
     done
 fi
 CYEOF
 
-chmod 755 /usr/local/bin/cy-audit /usr/local/bin/cy-welcome /usr/local/bin/cydev-menu
+chmod 755 /usr/local/bin/cy-audit /usr/local/bin/cy-welcome /usr/local/bin/cy-about /usr/local/bin/cy-fx /usr/local/bin/cy-install /usr/local/bin/cydev-menu
 
 # --- niri + Noctalia + terminal config (applies to new users via /etc/skel) ---
 install -d /etc/skel/.config/niri /etc/skel/.config/kitty /etc/skel/.config/noctalia
@@ -410,19 +685,24 @@ window-rule {
 }
 
 binds {
-    // Session basics
+    // Session (Hyprland-style)
     Mod+Shift+Slash { show-hotkey-overlay; }
-    Mod+Shift+E { quit; }
+    Mod+M repeat=false { quit; }
+    Mod+Shift+Q repeat=false { quit; }
+    Mod+Shift+E repeat=false { quit; }
     Ctrl+Alt+Delete { quit; }
     Mod+Shift+P { power-off-monitors; }
 
     // Core apps
-    Mod+Return hotkey-overlay-title="Retro terminal: cool-retro-term" { spawn "cool-retro-term"; }
-    Mod+Shift+Return hotkey-overlay-title="Fallback terminal: kitty" { spawn "kitty"; }
+    Mod+Return hotkey-overlay-title="Terminal: cool-retro-term" { spawn "cool-retro-term"; }
+    Mod+T hotkey-overlay-title="Terminal: cool-retro-term" { spawn "cool-retro-term"; }
+    Mod+Shift+Return hotkey-overlay-title="Terminal: kitty" { spawn "kitty"; }
+    Mod+E hotkey-overlay-title="File manager: Thunar" { spawn "thunar"; }
+    Mod+R hotkey-overlay-title="App launcher: Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Space hotkey-overlay-title="App launcher: Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Shift+W hotkey-overlay-title="Open CyDev toolbox" { spawn "cool-retro-term" "-e" "cydev-menu"; }
 
-    // Windows
+    // Windows (Hyprland-style)
     Mod+O repeat=false { toggle-overview; }
     Mod+Q repeat=false { close-window; }
     Mod+Left { focus-column-left; }
@@ -453,21 +733,45 @@ binds {
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up { move-column-to-workspace-up; }
 
+    // Workspaces 1-10: Super+number = switch, Super+Shift+number = move window
     Mod+1 { focus-workspace 1; }
     Mod+2 { focus-workspace 2; }
     Mod+3 { focus-workspace 3; }
     Mod+4 { focus-workspace 4; }
     Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+0 { focus-workspace 10; }
+
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Shift+0 { move-column-to-workspace 10; }
+
+    // Keep niri's Ctrl variants too
     Mod+Ctrl+1 { move-column-to-workspace 1; }
     Mod+Ctrl+2 { move-column-to-workspace 2; }
     Mod+Ctrl+3 { move-column-to-workspace 3; }
     Mod+Ctrl+4 { move-column-to-workspace 4; }
     Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+    Mod+Ctrl+0 { move-column-to-workspace 10; }
 
-    Mod+R { switch-preset-column-width; }
-    Mod+Shift+R { switch-preset-column-width-back; }
-    Mod+F { maximize-column; }
-    Mod+Shift+F { fullscreen-window; }
+    Mod+Shift+R { switch-preset-column-width; }
+    Mod+Ctrl+R { switch-preset-column-width-back; }
+    Mod+F { fullscreen-window; }
+    Mod+Shift+F { maximize-column; }
     Mod+C { center-column; }
     Mod+V { toggle-window-floating; }
     Mod+W { toggle-column-tabbed-display; }

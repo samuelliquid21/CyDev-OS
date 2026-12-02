@@ -1,0 +1,28 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/cydev/fastfetch-logo.txt",
+    "padding": { "top": 0, "left": 1, "right": 2 }
+  },
+  "display": {
+    "separator": "  "
+  },
+  "modules": [
+    "title",
+    "os",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "wm",
+    "de",
+    "terminal",
+    "cpu",
+    "memory",
+    "disk",
+    { "type": "localip", "showIpv4": true, "showIpv6": false, "showMac": false },
+    "break",
+    "colors"
+  ]
+}

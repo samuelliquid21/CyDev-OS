@@ -48,16 +48,17 @@ cat > "$NOTES" <<EOF
 Cyber & Network Development OS based on Fedora 44.
 
 ## Highlights
-- niri + Noctalia Wayland desktop
+- niri + Noctalia Wayland desktop + Echo SDDM login theme
 - cool-retro-term as the default retro terminal
-- Security suite: nmap, Wireshark, tcpdump, hydra, john
-- Network services: nginx, dnsmasq, PostgreSQL, SQLite Browser
-- Custom commands: cy-audit, cy-welcome, cydev-menu
-- Reproducible remastering with Lorax/EROFS
+- Security & lightweight analysis: nmap, Wireshark, tcpdump, hydra, john, YARA, p0f, sslscan, Impacket, lynis, sleuthkit
+- VPN, privacy & notes: Proton VPN, OpenVPN, WireGuard, Tor, proxychains-ng, QOwnNotes, KeePassXC
+- Network services & dev: nginx, dnsmasq, PostgreSQL, SQLite Browser, VS Code, Neovim, Node.js 22, Python 3, Podman
+- Custom commands: cy-audit, cy-welcome, cy-about, cydev-menu, cy-fx, cy-install
+- Reproducible remastering with EROFS and xorriso (Live session + Anaconda disk installer)
 
 ## Install
-See docs/installation.md. Write the ISO to USB or boot it in a VM.
-Verify with SHA256SUMS before installing.
+See docs/installation.md. Download the ISO from the mirror (e.g. SourceForge),
+verify with SHA256SUMS, then write to USB or boot it in a VM.
 EOF
 
 ASSETS=("$NOTES")
@@ -72,9 +73,9 @@ if [ -n "$ISO" ]; then
     else
         echo
         echo "ISO is $(du -h "$ISO" | cut -f1), larger than the 2 GiB GitHub asset limit."
-        echo "Upload it to a mirror (Google Drive / SourceForge / Internet Archive):"
+        echo "Upload it to a mirror (SourceForge / Internet Archive / Google Drive):"
         echo "  $ISO"
-        echo "Then set CYDEV_ISO_URL in docs/installation.md and the README to that link."
+        echo "Then set CYDEV_ISO_URL in docs/installation.md, README.md, and install.sh to that link."
         echo "SHA256SUMS will be published instead."
         echo
     fi

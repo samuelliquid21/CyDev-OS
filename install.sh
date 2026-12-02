@@ -10,15 +10,15 @@
 #   ./install.sh --check         Verify an already downloaded ISO
 #   ./install.sh --mirror URL    Use a custom ISO mirror
 #
-# The ISO is distributed from a mirror (Google Drive / SourceForge /
-# Internet Archive) because GitHub release assets are limited to 2 GiB.
+# The ISO is distributed from a mirror (SourceForge / Internet Archive /
+# Google Drive) because GitHub release assets are limited to 2 GiB.
 # Override the default with CYDEV_ISO_URL.
 #
 set -euo pipefail
 
 ISO_NAME="CyDev-OS-44-x86_64.iso"
-ISO_URL="${CYDEV_ISO_URL:-https://github.com/CyDev-OS/CyDev-OS/releases/latest/download/${ISO_NAME}}"
-SUMS_URL="${CYDEV_SUMS_URL:-https://github.com/CyDev-OS/CyDev-OS/releases/latest/download/SHA256SUMS}"
+ISO_URL="${CYDEV_ISO_URL:-https://github.com/samuelliquid21/CyDev-OS/releases/latest/download/${ISO_NAME}}"
+SUMS_URL="${CYDEV_SUMS_URL:-https://github.com/samuelliquid21/CyDev-OS/releases/latest/download/SHA256SUMS}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/cydev"
 MODE="download"
 TARGET=""

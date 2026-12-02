@@ -45,7 +45,7 @@ Download the ISO from the mirror listed in
 it to a USB drive or boot it in a virtual machine.
 
 ```bash
-git clone https://github.com/CyDev-OS/CyDev-OS.git
+git clone https://github.com/samuelliquid21/CyDev-OS.git
 cd CyDev-OS
 
 ./install.sh --iso          # download + verify the ISO
@@ -117,6 +117,8 @@ tests/        smoke checks
 - [Testing](docs/testing.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [FAQ](docs/faq.md)
+- [Presentation & demo guide (Indonesian)](docs/panduan-presentasi.md)
+- [Screenshot & VM checklist (Indonesian)](docs/panduan-screenshot.md)
 - [Project report (Indonesian)](docs/laporan.md)
 
 ## License

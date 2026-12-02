@@ -139,6 +139,58 @@ if [ "$SKIP_INSTALL" -eq 0 ]; then
     rm -f "$ROOTFS/etc/resolv.conf"
     cp /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
 
+    if grep -qE '^[[:space:]]*code([[:space:]]|$)' "$PROJECT_DIR/packages/cydev-packages.txt"; then
+        log "Configuring Microsoft VS Code repository"
+        install -d "$ROOTFS/etc/yum.repos.d" "$ROOTFS/etc/pki/rpm-gpg"
+        if [ ! -s "$WORK_DIR/microsoft.asc" ]; then
+            curl -fsSL "https://packages.microsoft.com/keys/microsoft.asc" \
+                -o "$WORK_DIR/microsoft.asc"
+        fi
+        install -Dm644 "$WORK_DIR/microsoft.asc" \
+            "$ROOTFS/etc/pki/rpm-gpg/RPM-GPG-KEY-microsoft"
+        cat > "$ROOTFS/etc/yum.repos.d/vscode.repo" <<'EOF'
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+autorefresh=1
+type=rpm-md
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-microsoft
+EOF
+        chroot "$ROOTFS" rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-microsoft \
+            >/dev/null 2>&1 || true
+    fi
+
+    if grep -qE '^[[:space:]]*proton-vpn-gnome-desktop([[:space:]]|$)' \
+        "$PROJECT_DIR/packages/cydev-packages.txt"; then
+        log "Configuring Proton VPN repository"
+        PROTON_BASE="https://repo.protonvpn.com/fedora-44-stable"
+        PROTON_REL="$WORK_DIR/protonvpn-stable-release.noarch.rpm"
+        if [ ! -s "$PROTON_REL" ]; then
+            curl -fsSL \
+                "$PROTON_BASE/protonvpn-stable-release/protonvpn-stable-release-1.0.3-1.noarch.rpm" \
+                -o "$PROTON_REL" || true
+        fi
+        if [ -s "$PROTON_REL" ]; then
+            install -Dm644 "$PROTON_REL" \
+                "$ROOTFS/tmp/protonvpn-stable-release.noarch.rpm"
+            chroot "$ROOTFS" dnf -y install \
+                /tmp/protonvpn-stable-release.noarch.rpm >/dev/null 2>&1 || true
+            rm -f "$ROOTFS/tmp/protonvpn-stable-release.noarch.rpm"
+        fi
+        if [ ! -f "$ROOTFS/etc/yum.repos.d/protonvpn-stable.repo" ] && \
+           [ ! -f "$ROOTFS/etc/yum.repos.d/protonvpn.repo" ]; then
+            cat > "$ROOTFS/etc/yum.repos.d/protonvpn.repo" <<'EOF'
+[protonvpn]
+name=ProtonVPN
+baseurl=https://repo.protonvpn.com/fedora-44-stable
+enabled=1
+gpgcheck=0
+EOF
+        fi
+    fi
+
     PKGS="$(grep -vE '^[[:space:]]*(#|$)' "$PROJECT_DIR/packages/cydev-packages.txt" | tr '\n' ' ')"
     log "Installing packages (this can take a while)"
     chroot "$ROOTFS" /usr/bin/env \
@@ -164,14 +216,32 @@ fi
 log "Applying CyDev OS branding and configuration"
 install -Dm644 "$PROJECT_DIR/branding/os-release"        "$ROOTFS/etc/os-release"
 install -Dm644 "$PROJECT_DIR/branding/os-release"        "$ROOTFS/usr/lib/os-release"
-ln -sf /etc/os-release "$ROOTFS/etc/fedora-release"
+# Keep the traditional *-release file in its expected one-line format so
+# Anaconda and other tools that parse it keep working.
+printf 'CyDev OS release 1.0 (Genesis)\n' > "$ROOTFS/etc/fedora-release"
+ln -sf /etc/fedora-release "$ROOTFS/etc/system-release"
+ln -sf /etc/fedora-release "$ROOTFS/etc/redhat-release"
 install -Dm644 "$PROJECT_DIR/branding/issue"             "$ROOTFS/etc/issue"
 install -Dm644 "$PROJECT_DIR/branding/motd"              "$ROOTFS/etc/motd"
 install -Dm644 "$PROJECT_DIR/branding/banner.txt"        "$ROOTFS/usr/share/cydev/banner.txt"
+install -Dm644 "$PROJECT_DIR/branding/fastfetch-logo.txt" "$ROOTFS/usr/share/cydev/fastfetch-logo.txt"
+install -Dm644 "$PROJECT_DIR/configs/fastfetch/config.jsonc" "$ROOTFS/usr/share/cydev/fastfetch.jsonc"
+install -Dm644 "$PROJECT_DIR/configs/fastfetch/config.jsonc" "$ROOTFS/etc/fastfetch/config.jsonc"
+install -Dm644 "$PROJECT_DIR/configs/fastfetch/config.jsonc" "$ROOTFS/etc/skel/.config/fastfetch/config.jsonc"
 install -Dm644 "$PROJECT_DIR/assets/wallpapers/cydev-wallpaper.png" \
     "$ROOTFS/usr/share/backgrounds/cydev/cydev-wallpaper.png"
 install -Dm644 "$PROJECT_DIR/assets/wallpapers/cydev-wallpaper.svg" \
     "$ROOTFS/usr/share/backgrounds/cydev/cydev-wallpaper.svg"
+# Extra wallpapers placed by the user under configs/wallpapers/
+if [ -d "$PROJECT_DIR/configs/wallpapers" ]; then
+    install -d "$ROOTFS/usr/share/backgrounds/cydev" \
+        "$ROOTFS/etc/skel/Pictures/Wallpapers"
+    for img in "$PROJECT_DIR/configs/wallpapers"/*; do
+        [ -f "$img" ] || continue
+        install -Dm644 "$img" "$ROOTFS/usr/share/backgrounds/cydev/$(basename "$img")"
+        install -Dm644 "$img" "$ROOTFS/etc/skel/Pictures/Wallpapers/$(basename "$img")"
+    done
+fi
 install -Dm644 "$PROJECT_DIR/branding/logos/cydev-logo.png" \
     "$ROOTFS/usr/share/pixmaps/cydev-logo.png"
 install -Dm644 "$PROJECT_DIR/branding/logos/cydev-logo.svg" \
@@ -179,6 +249,11 @@ install -Dm644 "$PROJECT_DIR/branding/logos/cydev-logo.svg" \
 
 install -Dm755 "$PROJECT_DIR/scripts/cy-audit"   "$ROOTFS/usr/local/bin/cy-audit"
 install -Dm755 "$PROJECT_DIR/scripts/cy-welcome" "$ROOTFS/usr/local/bin/cy-welcome"
+install -Dm755 "$PROJECT_DIR/scripts/cy-about"   "$ROOTFS/usr/local/bin/cy-about"
+install -Dm755 "$PROJECT_DIR/scripts/cy-fx"      "$ROOTFS/usr/local/bin/cy-fx"
+install -Dm755 "$PROJECT_DIR/scripts/cy-install" "$ROOTFS/usr/local/bin/cy-install"
+install -Dm644 "$PROJECT_DIR/configs/applications/cydev-install.desktop" \
+    "$ROOTFS/usr/share/applications/cydev-install.desktop"
 install -Dm755 "$PROJECT_DIR/scripts/cydev-menu" "$ROOTFS/usr/local/bin/cydev-menu"
 
 install -Dm644 "$PROJECT_DIR/configs/niri/config.kdl" \

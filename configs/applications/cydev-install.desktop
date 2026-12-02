@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install CyDev OS
+Comment=Install CyDev OS to a hard disk
+Exec=/usr/local/bin/cy-install
+Icon=system-software-install
+Terminal=false
+Categories=System;
+Keywords=install;anaconda;setup;disk;

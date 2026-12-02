@@ -83,7 +83,15 @@ run_action() {
             if have wireshark; then wireshark; else echo "wireshark is not installed"; fi
             ;;
         info)
-            if have fastfetch; then fastfetch; else uname -a; fi
+            if have fastfetch; then fastfetch --config /usr/share/cydev/fastfetch.jsonc 2>/dev/null || fastfetch --logo none; else uname -a; fi
+            ;;
+        about)
+            if have cy-about; then cy-about; else
+                echo "cy-about not found in PATH"; fi
+            ;;
+        effects)
+            if have cy-fx; then cy-fx; else
+                echo "cy-fx not found in PATH"; fi
             ;;
     esac
 }
@@ -104,6 +112,8 @@ if [ -n "$UI_BIN" ]; then
             monitor  'System / bandwidth monitor' \
             wireshark 'Open Wireshark' \
             info     'System information' \
+            effects  'Terminal effects' \
+            about    'About CyDev OS' \
             quit     'Exit' \
             3>&1 1>&2 2>&3)" || break
         [ -z "$choice" ] && break
@@ -124,6 +134,8 @@ else
         echo " 6) System / bandwidth monitor"
         echo " 7) Open Wireshark"
         echo " 8) System information"
+        echo " 9) Terminal effects"
+        echo "10) About CyDev OS"
         echo " q) Exit"
         printf 'Select: '
         read -r choice
@@ -136,6 +148,8 @@ else
             6) run_action monitor ;;
             7) run_action wireshark ;;
             8) run_action info ;;
+            9) run_action effects ;;
+            10) run_action about ;;
             q|Q) break ;;
             *) echo "Invalid choice" ;;
         esac
