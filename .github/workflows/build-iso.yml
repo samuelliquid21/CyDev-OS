@@ -1,0 +1,29 @@
+name: Build ISO
+
+# Remastering needs root, loop mounts and chroot, which are not available on
+# GitHub-hosted runners. This workflow targets a self-hosted Fedora runner
+# labelled "fedora". For local builds use: sudo ./build/remaster.sh
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Remaster CyDev OS
+    runs-on: [self-hosted, linux, fedora]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: sudo dnf install -y $(grep -vE '^[[:space:]]*(#|$)' packages/build-deps.txt)
+
+      - name: Build ISO
+        run: sudo ./build/remaster.sh --clean
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CyDev-OS-ISO
+          path: |
+            output/*.iso
+            output/SHA256SUMS
+          if-no-files-found: error

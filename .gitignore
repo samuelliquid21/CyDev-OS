@@ -1,0 +1,31 @@
+# Build artifacts
+/output/
+/build/work/
+/iso/*.iso
+/iso/*.iso.*
+*.iso
+*.iso.xz
+*.iso.zst
+*.iso.zip
+
+# Local-only notes and conversation logs
+/docs/_local/
+
+# Downloaded third-party theme archives (tracked copy lives in configs/sddm/)
+/SDDM/
+
+# Audit reports produced by cy-audit
+cy-audit-*.txt
+Reports/
+
+# Editors / OS
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc

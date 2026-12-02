@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# cy-audit — CyDev OS network audit helper.
+# Collects interface, routing, DNS and connectivity information into a report.
+#
+# Usage: cy-audit [-o DIR] [--scan]
+#   -o DIR   Report directory (default: ~/Reports)
+#   --scan   Also run a fast TCP scan of the default gateway
+
+set -uo pipefail
+
+OUT_DIR="${HOME}/Reports"
+DO_SCAN=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -o|--output) OUT_DIR="$2"; shift 2 ;;
+        --scan) DO_SCAN=1; shift ;;
+        -h|--help)
+            echo "Usage: cy-audit [-o DIR] [--scan]"
+            exit 0 ;;
+        *) echo "Unknown option: $1" >&2; exit 2 ;;
+    esac
+done
+
+mkdir -p "$OUT_DIR"
+REPORT="$OUT_DIR/cy-audit-$(date +%Y%m%d-%H%M%S).txt"
+
+gateway() {
+    ip route show default 2>/dev/null | awk '/default/ {print $3; exit}'
+}
+
+{
+    echo "============================================================"
+    echo "                 CyDev OS Network Audit"
+    echo "============================================================"
+    echo "Date       : $(date)"
+    echo "Host       : $(hostname)"
+    echo "Kernel     : $(uname -sr)"
+    echo "User       : $(id -un)"
+    echo
+
+    echo "=== NETWORK INTERFACES ==="
+    ip -brief address 2>/dev/null || ip address
+    echo
+
+    echo "=== LINK STATUS ==="
+    ip -brief link 2>/dev/null
+    echo
+
+    echo "=== DEFAULT GATEWAY ==="
+    ip route show default 2>/dev/null || echo "(no default route)"
+    echo
+
+    echo "=== ROUTES ==="
+    ip route show 2>/dev/null
+    echo
+
+    echo "=== DNS CONFIGURATION ==="
+    if command -v resolvectl >/dev/null 2>&1; then
+        resolvectl status 2>/dev/null
+    else
+        cat /etc/resolv.conf
+    fi
+    echo
+
+    echo "=== LISTENING PORTS ==="
+    if command -v ss >/dev/null 2>&1; then
+        ss -tulpn 2>/dev/null || ss -tuln
+    else
+        netstat -tulpn 2>/dev/null || echo "(ss/netstat not available)"
+    fi
+    echo
+
+    echo "=== INTERNET CONNECTIVITY ==="
+    if command -v ping >/dev/null 2>&1; then
+        ping -c 4 -W 2 1.1.1.1 2>&1
+    else
+        echo "(ping not available)"
+    fi
+    echo
+
+    GW="$(gateway)"
+    if [ "$DO_SCAN" -eq 1 ] && [ -n "$GW" ] && command -v nmap >/dev/null 2>&1; then
+        echo "=== QUICK SCAN: GATEWAY $GW ==="
+        nmap -Pn -T4 --top-ports 100 "$GW" 2>&1
+        echo
+    fi
+
+    echo "=== END OF REPORT ==="
+} 2>&1 | tee "$REPORT"
+
+echo
+echo "Report saved: $REPORT"

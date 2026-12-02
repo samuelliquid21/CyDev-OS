@@ -1,0 +1,19 @@
+
+  ______       ____             ____  _____
+ / ____/_  __ / __ \___  _   __/ __ \/ ___/
+/ /   / / / // / / / _ \ | / / / / /\__ \
+/ /___/ /_/ // /_/ /  __/ |/ / /_/ /___/ /
+\____/\__, //_____/\___/|___/\____//____/
+     /____/
+
+  CyDev OS  ::  Cyber & Network Development OS
+  ------------------------------------------------------------
+  Quick start:
+    cy-audit        Audit network interfaces, gateway, DNS, connectivity
+    cydev-menu      Launch the Cyber/Network toolbox (TUI)
+    cy-welcome      Show system banner and tool summary
+    Ctrl+Alt+T / Mod+Enter   Open the retro terminal
+
+  Tools: nmap, wireshark, tcpdump, hydra, john, nginx, dnsmasq,
+         postgresql, sqlitebrowser, podman, btop, nload, iftop.
+  Docs : https://github.com/CyDev-OS/CyDev-OS/tree/main/docs

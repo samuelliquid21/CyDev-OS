@@ -1,0 +1,36 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  shell:
+    name: Shell syntax and shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Bash syntax
+        run: |
+          set -e
+          for f in scripts/* build/*.sh install.sh configs/noctalia/apply.sh; do
+            [ -f "$f" ] && bash -n "$f"
+          done
+      - name: Shellcheck
+        run: |
+          shellcheck -S error \
+            scripts/* build/*.sh install.sh configs/noctalia/apply.sh
+
+  kickstart:
+    name: Kickstart syntax
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pykickstart
+        run: dnf install -y pykickstart
+      - name: Validate kickstart
+        run: ksvalidator -v F44 kickstart/cydev.ks

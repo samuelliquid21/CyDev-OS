@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# cy-welcome — CyDev OS welcome banner and quick tool summary.
+
+set -uo pipefail
+
+BANNER="/usr/share/cydev/banner.txt"
+if [ ! -f "$BANNER" ]; then
+    BANNER="$(dirname "$(readlink -f "$0")")/../branding/banner.txt"
+fi
+
+if [ -f "$BANNER" ]; then
+    cat "$BANNER"
+else
+    echo "CyDev OS — Cyber & Network Development OS"
+fi
+
+echo
+if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch --logo none 2>/dev/null || true
+else
+    echo "System : $(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME")"
+    echo "Kernel : $(uname -sr)"
+    echo "Shell  : ${SHELL:-/bin/bash}"
+fi
+
+echo
+echo "------------------------------------------------------------"
+echo " Custom commands"
+echo "   cy-audit      Network audit report (interfaces, DNS, ports)"
+echo "   cydev-menu    Cyber/Network toolbox menu"
+echo "   cy-welcome    Show this banner"
+echo
+echo " Quick keys (niri):"
+echo "   Mod+Enter     Retro terminal (cool-retro-term)"
+echo "   Mod+Space     Application launcher (Noctalia)"
+echo "   Mod+Shift+W   CyDev toolbox"
+echo "------------------------------------------------------------"

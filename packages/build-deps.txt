@@ -1,0 +1,20 @@
+# Host packages required to build/remaster CyDev OS on Fedora 44.
+git
+curl
+wget2-wget
+nano
+lorax
+lorax-lmc-novirt
+lorax-templates-generic
+pykickstart
+python3-kickstart
+mock
+squashfs-tools
+xorriso
+genisoimage
+isomd5sum
+rsync
+librsvg2-tools
+ImageMagick
+erofs-utils
+file

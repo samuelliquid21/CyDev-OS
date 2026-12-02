@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.ks text eol=lf
+*.kdl text eol=lf
+*.svg text eol=lf
+*.png binary
+*.iso binary

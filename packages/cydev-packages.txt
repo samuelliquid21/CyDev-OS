@@ -1,0 +1,78 @@
+# CyDev OS package set (Fedora 44, x86_64)
+# Lines starting with '#' are ignored by the build scripts.
+
+# === DESKTOP / SESSION ===
+niri
+noctalia
+quickshell
+sddm
+qt6-qt5compat
+jetbrains-mono-fonts
+xorg-x11-server-Xorg
+swaybg
+cool-retro-term
+kitty
+thunar
+thunar-volman
+gvfs
+xdg-desktop-portal-gnome
+xdg-user-dirs
+xorg-x11-server-Xwayland
+lxpolkit
+polkit
+fastfetch
+
+# === DEVELOPMENT ===
+gcc
+gcc-c++
+python3
+python3-pip
+git
+gdb
+make
+cmake
+ninja-build
+java-latest-openjdk
+nodejs22
+nodejs22-bin
+nodejs22-npm
+nodejs22-npm-bin
+podman
+
+# === CYBERSECURITY ===
+nmap
+nmap-ncat
+wireshark
+tcpdump
+whois
+openssl
+john
+hydra
+
+# === NETWORKING ===
+traceroute
+bind-utils
+iperf3
+iproute
+iputils
+ethtool
+mtr
+curl
+wget2-wget
+socat
+dnsmasq
+
+# === NETWORK SERVICES / DATABASE ===
+nginx
+postgresql-server
+postgresql
+sqlitebrowser
+
+# === MONITORING ===
+htop
+btop
+nload
+iftop
+
+# === UTILITIES ===
+newt

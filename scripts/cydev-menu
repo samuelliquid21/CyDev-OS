@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# cydev-menu — CyDev OS Cyber & Network toolbox (TUI).
+# Uses whiptail, then dialog, then a plain bash menu as fallback.
+
+set -uo pipefail
+
+TITLE="CyDev OS - Cyber & Network Toolbox"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+pause() {
+    printf '\nPress Enter to return to the menu...'
+    read -r _
+}
+
+ask() {
+    # ask <prompt> <default>
+    local prompt="$1" default="${2:-}"
+    if [ -n "$UI_BIN" ]; then
+        "$UI_BIN" --title "$TITLE" --inputbox "$prompt" 10 60 "$default" 3>&1 1>&2 2>&3
+    else
+        printf '%s [%s]: ' "$prompt" "$default" >&2
+        local ans
+        read -r ans
+        printf '%s' "${ans:-$default}"
+    fi
+}
+
+run_action() {
+    local key="$1"
+    case "$key" in
+        audit)
+            if have cy-audit; then cy-audit; else
+                echo "cy-audit not found in PATH"; fi
+            ;;
+        scan)
+            local target
+            target="$(ask 'Target IP or hostname' "$(ip route show default 2>/dev/null | awk '/default/ {print $3; exit}')")"
+            [ -n "$target" ] || return
+            if have nmap; then
+                nmap -Pn -T4 --top-ports 1000 "$target"
+            else
+                echo "nmap is not installed"
+            fi
+            ;;
+        capture)
+            local iface count
+            iface="$(ask 'Interface (example: any)' 'any')"
+            count="$(ask 'Number of packets' '25')"
+            if have tcpdump; then
+                sudo tcpdump -i "$iface" -c "$count" -nn
+            else
+                echo "tcpdump is not installed"
+            fi
+            ;;
+        dns)
+            local domain
+            domain="$(ask 'Domain to resolve' 'example.com')"
+            [ -n "$domain" ] || return
+            if have dig; then
+                echo "A    : $(dig +short A "$domain" | tr '\n' ' ')"
+                echo "AAAA : $(dig +short AAAA "$domain" | tr '\n' ' ')"
+                echo "MX   : $(dig +short MX "$domain" | tr '\n' ' ')"
+            else
+                getent hosts "$domain"
+            fi
+            ;;
+        web)
+            local port
+            port="$(ask 'HTTP server port' '8000')"
+            local dir="${HOME}/Public"
+            [ -d "$dir" ] || dir="/tmp"
+            echo "Serving $dir at http://$(hostname -I 2>/dev/null | awk '{print $1}'):$port"
+            ( cd "$dir" && python3 -m http.server "$port" )
+            ;;
+        monitor)
+            if have btop; then btop
+            elif have nload; then nload
+            elif have htop; then htop
+            else top; fi
+            ;;
+        wireshark)
+            if have wireshark; then wireshark; else echo "wireshark is not installed"; fi
+            ;;
+        info)
+            if have fastfetch; then fastfetch; else uname -a; fi
+            ;;
+    esac
+}
+
+UI_BIN=""
+if have whiptail; then UI_BIN="whiptail"
+elif have dialog; then UI_BIN="dialog"
+fi
+
+if [ -n "$UI_BIN" ]; then
+    while true; do
+        choice="$("$UI_BIN" --title "$TITLE" --menu 'Select an action' 20 68 10 \
+            audit    'Network audit report' \
+            scan     'TCP port scan (nmap)' \
+            capture  'Capture packets (tcpdump)' \
+            dns      'DNS lookup' \
+            web      'Start a quick HTTP server' \
+            monitor  'System / bandwidth monitor' \
+            wireshark 'Open Wireshark' \
+            info     'System information' \
+            quit     'Exit' \
+            3>&1 1>&2 2>&3)" || break
+        [ -z "$choice" ] && break
+        [ "$choice" = "quit" ] && break
+        clear
+        run_action "$choice"
+        pause
+    done
+else
+    while true; do
+        echo
+        echo "==== $TITLE ===="
+        echo " 1) Network audit report"
+        echo " 2) TCP port scan (nmap)"
+        echo " 3) Capture packets (tcpdump)"
+        echo " 4) DNS lookup"
+        echo " 5) Start a quick HTTP server"
+        echo " 6) System / bandwidth monitor"
+        echo " 7) Open Wireshark"
+        echo " 8) System information"
+        echo " q) Exit"
+        printf 'Select: '
+        read -r choice
+        case "$choice" in
+            1) run_action audit ;;
+            2) run_action scan ;;
+            3) run_action capture ;;
+            4) run_action dns ;;
+            5) run_action web ;;
+            6) run_action monitor ;;
+            7) run_action wireshark ;;
+            8) run_action info ;;
+            q|Q) break ;;
+            *) echo "Invalid choice" ;;
+        esac
+        pause
+    done
+fi
