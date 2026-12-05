@@ -1,6 +1,16 @@
 # Credits
 
-CyDev OS is built on the work of many open-source projects.
+CyDev OS is built on the work of many open-source projects and by a small
+student team.
+
+## Project team
+
+- **HIP-HIP-HORE** — Universitas Pembangunan Nasional "Veteran" Jakarta.
+  Design, remaster pipeline, desktop integration, branding, and documentation.
+
+## Upstream projects
+
+CyDev OS would not exist without the open-source community.
 
 - **Fedora Project** — base distribution, packages, Lorax, and live media.
 - **Lorax / livemedia-creator** — official Fedora image building tools.
