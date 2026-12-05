@@ -63,6 +63,35 @@ commands that tie the tools together.
 | 📊 Monitoring | btop, htop, nload, iftop |
 | 🧰 Custom commands | `cy-audit`, `cy-welcome`, `cydev-menu` |
 
+## 📥 Download
+
+CyDev OS 44 is distributed through **SourceForge** because the ISO exceeds the
+GitHub release asset limit (2 GiB per file).
+
+| File | Size | Link |
+| --- | --- | --- |
+| `CyDev-OS-44-x86_64.iso` | 4.1 GiB | [**Download ISO**](https://sourceforge.net/projects/hiphiphore-cydev-os44/files/CyDev-OS-44-x86_64.iso/download) |
+| `SHA256SUMS` | 89 B | [Download checksum](https://sourceforge.net/projects/hiphiphore-cydev-os44/files/SHA256SUMS/download) |
+
+> 📦 Browse all files: [SourceForge — CyDev-OS](https://sourceforge.net/projects/hiphiphore-cydev-os44/files/)
+
+**System information**
+
+| Specification | Details |
+| --- | --- |
+| Version | 44 |
+| Architecture | x86_64 |
+| Base OS | Fedora 44 Workstation |
+| Desktop | niri + Noctalia |
+| Distribution | SourceForge |
+
+**Verify the download**
+
+```bash
+sha256sum -c SHA256SUMS
+# CyDev-OS-44-x86_64.iso: OK
+```
+
 ## 🚀 Quick start
 
 Download the ISO from the mirror listed in

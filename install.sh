@@ -17,8 +17,8 @@
 set -euo pipefail
 
 ISO_NAME="CyDev-OS-44-x86_64.iso"
-ISO_URL="${CYDEV_ISO_URL:-https://github.com/samuelliquid21/CyDev-OS/releases/latest/download/${ISO_NAME}}"
-SUMS_URL="${CYDEV_SUMS_URL:-https://github.com/samuelliquid21/CyDev-OS/releases/latest/download/SHA256SUMS}"
+ISO_URL="${CYDEV_ISO_URL:-https://sourceforge.net/projects/hiphiphore-cydev-os44/files/${ISO_NAME}/download}"
+SUMS_URL="${CYDEV_SUMS_URL:-https://sourceforge.net/projects/hiphiphore-cydev-os44/files/SHA256SUMS/download}"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/cydev"
 MODE="download"
 TARGET=""

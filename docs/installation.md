@@ -10,8 +10,9 @@ the live session, and optionally install/partition it to disk anytime using
 The ISO is hosted on an external mirror (recommended: **SourceForge**) because
 GitHub release assets are limited to 2 GiB per file.
 
-- **Mirror URL (SourceForge)**: `<add your SourceForge direct download link>`
-- **Checksum**: `<add the SHA256 value or link to SHA256SUMS from GitHub Release>`
+- **ISO (SourceForge)**: [CyDev-OS-44-x86_64.iso](https://sourceforge.net/projects/hiphiphore-cydev-os44/files/CyDev-OS-44-x86_64.iso/download) (4.1 GiB)
+- **Checksum**: [SHA256SUMS](https://sourceforge.net/projects/hiphiphore-cydev-os44/files/SHA256SUMS/download)
+- **All files**: [SourceForge — CyDev-OS](https://sourceforge.net/projects/hiphiphore-cydev-os44/files/)
 
 You can also use the helper:
 
@@ -23,7 +24,7 @@ cd CyDev-OS
 ./install.sh --iso
 
 # Or point at your SourceForge mirror
-./install.sh --mirror "https://sourceforge.net/projects/<project>/files/CyDev-OS-44-x86_64.iso/download" --iso
+./install.sh --mirror "https://sourceforge.net/projects/hiphiphore-cydev-os44/files/CyDev-OS-44-x86_64.iso/download" --iso
 ```
 
 ## Verify
